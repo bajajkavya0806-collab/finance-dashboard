@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance Dashboard</title>
+  
+  <!-- CSS Styles -->
+  <link rel="stylesheet" href="styles.css?v=11">
+  
+  <!-- Google Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Auth Screen -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="material-icons-round" style="color: var(--primary-color); font-size: 32px;">account_balance_wallet</span>
+        <h2>Finance</h2>
+      </div>
+      
+      <!-- Login Form -->
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="login-email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="login-password" required>
+        </div>
+        <p id="login-error" style="color: var(--danger-color); font-size: 13px; display: none; margin-bottom: 8px;">Invalid email or password.</p>
+        <div style="text-align: right; margin-bottom: 16px;">
+          <a href="#" id="show-reset" style="color: var(--primary-color); font-size: 13px;">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%">Log In</button>
+        <div style="text-align: center; margin-top: 16px; font-size: 13px;">
+          Don't have an account? <a href="#" id="show-signup" style="color: var(--primary-color); font-weight: bold;">Sign Up</a>
+        </div>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signup-form" style="display: none;">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-control" id="signup-name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="signup-email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="signup-password" required>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%">Create Account</button>
+        <div style="text-align: center; margin-top: 16px; font-size: 13px;">
+          Already have an account? <a href="#" id="show-login" style="color: var(--primary-color); font-weight: bold;">Log In</a>
+        </div>
+      </form>
+
+      <!-- Reset Password Form -->
+      <form id="reset-form" style="display: none;">
+        <div class="form-group">
+          <label class="form-label">Account Email</label>
+          <input type="email" class="form-control" id="reset-email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password</label>
+          <input type="password" class="form-control" id="reset-password" required>
+        </div>
+        <p id="reset-error" style="color: var(--danger-color); font-size: 13px; display: none; margin-bottom: 8px;">No account found with this email.</p>
+        <button type="submit" class="btn-primary" style="width: 100%">Reset Password</button>
+        <div style="text-align: center; margin-top: 16px; font-size: 13px;">
+          <a href="#" id="show-login-from-reset" style="color: var(--primary-color); font-weight: bold;">Back to Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-container" id="main-app" style="display: none;">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="material-icons-round">account_balance_wallet</span>
+        Finance
+      </div>
+      <ul class="nav-menu">
+        <li><a href="#" class="nav-link active" data-target="view-dashboard"><span class="material-icons-round">dashboard</span> Dashboard</a></li>
+        <li><a href="#" class="nav-link" data-target="view-transactions"><span class="material-icons-round">receipt_long</span> Transactions</a></li>
+        <li><a href="#" class="nav-link" data-target="view-wallet"><span class="material-icons-round">credit_card</span> Wallet</a></li>
+        <li><a href="#" class="nav-link" data-target="view-goals"><span class="material-icons-round">flag</span> Goals</a></li>
+        <li><a href="#" class="nav-link" data-target="view-analytics"><span class="material-icons-round">insights</span> Analytics</a></li>
+        <li><a href="#" class="nav-link" data-target="view-reports"><span class="material-icons-round">description</span> Reports</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <button class="hamburger" id="hamburger-btn">
+            <span class="material-icons-round">menu</span>
+          </button>
+          <h2>Dashboard</h2>
+        </div>
+        <div class="header-right">
+          <div class="color-picker-container hide-on-mobile">
+            <div class="color-swatch active" data-color="#1FF1A9" style="background-color: #1FF1A9;" title="Neon Cyan"></div>
+            <div class="color-swatch" data-color="#FF007F" style="background-color: #FF007F;" title="Hot Pink"></div>
+            <div class="color-swatch" data-color="#8B5CF6" style="background-color: #8B5CF6;" title="Electric Purple"></div>
+            <div class="color-swatch" data-color="#EAB308" style="background-color: #EAB308;" title="Neon Yellow"></div>
+          </div>
+          <button class="icon-btn" id="theme-toggle" title="Toggle Theme">
+            <span class="material-icons-round">dark_mode</span>
+          </button>
+          <button class="icon-btn" id="btn-settings" title="Settings">
+            <span class="material-icons-round">settings</span>
+          </button>
+
+          <div class="user-profile">
+            <div class="avatar"></div>
+            <span class="hide-on-mobile" id="header-user-name" style="font-weight: var(--weight-medium)">User</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Views Container -->
+      <div class="dashboard-container">
+        
+        <!-- =================== DASHBOARD VIEW =================== -->
+        <div id="view-dashboard" class="view-section active">
+        
+        <!-- Top Row: Key Metrics -->
+        <section class="grid-12">
+          <!-- Balance Card -->
+          <div class="card hover-scale col-span-3 animate-in stagger-1">
+            <div class="card-header">
+              <span class="card-title">Total Balance</span>
+              <span class="material-icons-round" style="color: var(--primary-color)">account_balance</span>
+            </div>
+            <div class="metric-value" id="metric-balance">₹0</div>
+          </div>
+
+          <!-- Income Card -->
+          <div class="card hover-scale col-span-3 animate-in stagger-2">
+            <div class="card-header">
+              <span class="card-title">Income</span>
+              <span class="material-icons-round" style="color: var(--success-color)">arrow_downward</span>
+            </div>
+            <div class="metric-value" id="metric-income">₹0</div>
+          </div>
+
+          <!-- Expense Card -->
+          <div class="card hover-scale col-span-3 animate-in stagger-3">
+            <div class="card-header">
+              <span class="card-title">Expense</span>
+              <span class="material-icons-round" style="color: var(--danger-color)">arrow_upward</span>
+            </div>
+            <div class="metric-value" id="metric-expense">₹0</div>
+          </div>
+
+          <!-- Savings Card -->
+          <div class="card hover-scale col-span-3 animate-in stagger-4">
+            <div class="card-header">
+              <span class="card-title">Savings</span>
+              <span class="material-icons-round" style="color: var(--primary-color)">savings</span>
+            </div>
+            <div class="metric-value" id="metric-savings">₹0</div>
+          </div>
+        </section>
+
+        <!-- Middle Row: Charts & Quick Transfer -->
+        <section class="grid-12">
+          
+          <!-- Total Income Chart -->
+          <div class="card col-span-8">
+            <div class="card-header">
+              <h2>Total Income</h2>
+              <select class="form-control" style="width: auto; padding: 6px 12px">
+                <option>This month</option>
+                <option>Last 3 months</option>
+                <option>Last 6 months</option>
+                <option>This year</option>
+              </select>
+            </div>
+            <div style="height: 300px; width: 100%;">
+              <canvas id="incomeChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Upcoming Bills Widget -->
+          <div class="card col-span-4" style="display: flex; flex-direction: column; max-height: 400px;">
+            <div class="card-header">
+              <h2>Upcoming Bills</h2>
+              <button class="btn-primary hover-scale" id="btn-add-bill" style="width: auto; padding: 4px 8px; font-size: 12px;"><span class="material-icons-round" style="font-size: 14px; vertical-align: middle;">add</span> Add</button>
+            </div>
+            <div id="bills-container" style="flex: 1; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 12px;">
+              <!-- JS Injected Bills -->
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Bottom Row: Secondary Widgets -->
+        <section class="grid-12">
+          
+          <!-- Recent Transactions -->
+          <div class="card col-span-8">
+            <div class="card-header">
+              <h2>Recent Transactions</h2>
+              <a href="#" style="font-weight: var(--weight-medium); font-size: 13px;">View All</a>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Transaction</th>
+                    <th class="hide-on-mobile">Category</th>
+                    <th>Date</th>
+                    <th style="text-align: right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-body">
+                  <!-- JS injected content -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Spending Categories Breakdown (Placeholder for now) -->
+          <div class="card col-span-4">
+            <div class="card-header">
+              <h2>Spending Categories</h2>
+            </div>
+            <div style="height: 250px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary)">
+              <canvas id="spendingChart"></canvas>
+            </div>
+          </div>
+
+        </section>
+
+        </div> <!-- End view-dashboard -->
+
+        <!-- =================== TRANSACTIONS VIEW =================== -->
+        <div id="view-transactions" class="view-section" style="display: none;">
+          <div class="card col-span-12">
+            <div class="card-header" style="flex-direction: column; align-items: flex-start; gap: var(--space-2);">
+              <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                <h2>All Transactions</h2>
+                <div style="display: flex; gap: var(--space-2);">
+                  <select class="form-control" style="width: auto; padding: 6px 12px">
+                    <option>All Types</option>
+                    <option>Income</option>
+                    <option>Expense</option>
+                  </select>
+                  <select class="form-control" style="width: auto; padding: 6px 12px">
+                    <option>All Categories</option>
+                    <option>Groceries</option>
+                    <option>Utilities</option>
+                    <option>Entertainment</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group" style="width: 100%; margin-bottom: 0;">
+                <input type="text" class="form-control" placeholder="Search merchants or descriptions...">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Merchant/Description</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th style="text-align: right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="full-transactions-body">
+                  <!-- JS injected content -->
+                </tbody>
+              </table>
+            </div>
+            <div style="padding: var(--space-3); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+              <span style="color: var(--text-secondary); font-size: 13px;">Showing 1-10 of 50</span>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-primary" style="padding: 6px 12px; width: auto; background: var(--bg-app); color: var(--text-primary);">Prev</button>
+                <button class="btn-primary" style="padding: 6px 12px; width: auto;">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================== WALLET VIEW =================== -->
+        <div id="view-wallet" class="view-section" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+            <h2>Connected Cards & Accounts</h2>
+            <button class="btn-primary hover-scale" id="btn-add-card" style="width: auto;"><span class="material-icons-round" style="font-size: 18px; vertical-align: middle;">add</span> Add New Card</button>
+          </div>
+          
+          <div id="wallet-cards-container" class="grid-12">
+            <!-- JS Injected Cards -->
+          </div>
+        </div>
+
+        <div id="view-goals" class="view-section" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+            <h2>Savings Goals</h2>
+            <button class="btn-primary hover-scale" id="btn-create-goal" style="width: auto;"><span class="material-icons-round" style="font-size: 18px; vertical-align: middle;">add</span> Create Goal</button>
+          </div>
+
+          <div id="goals-container" class="grid-12">
+            <!-- JS Injected Goals -->
+          </div>
+        </div>
+
+        <!-- =================== ANALYTICS VIEW =================== -->
+        <div id="view-analytics" class="view-section" style="display: none;">
+          <div class="grid-12">
+            
+            <!-- Income vs Expense Trend -->
+            <div class="card col-span-8">
+              <div class="card-header">
+                <h2>Income vs Expense Trend</h2>
+                <select class="form-control" style="width: auto; padding: 6px 12px">
+                  <option>Last 6 months</option>
+                  <option>This year</option>
+                </select>
+              </div>
+              <div style="height: 350px; width: 100%;">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Spending Breakdown (Moved from Dashboard) -->
+            <div class="card col-span-4">
+              <div class="card-header">
+                <h2>Spending Breakdown</h2>
+              </div>
+              <div style="height: 350px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary)">
+                <canvas id="analyticsSpendingChart"></canvas>
+              </div>
+            </div>
+
+            <!-- GitHub Style Spending Heatmap -->
+            <div class="card col-span-12" style="margin-top: var(--space-4);">
+              <div class="card-header">
+                <h2>Activity Heatmap (Last 90 Days)</h2>
+              </div>
+              <div id="heatmap-container" class="heatmap-container">
+                <!-- JS Injected Cells -->
+              </div>
+              <div style="display: flex; gap: 4px; align-items: center; justify-content: flex-end; font-size: 12px; color: var(--text-secondary); margin-top: 8px;">
+                <span>Less</span>
+                <div class="heatmap-cell" style="background-color: var(--border-color)"></div>
+                <div class="heatmap-cell" style="background-color: rgba(31, 241, 169, 0.3)"></div>
+                <div class="heatmap-cell" style="background-color: rgba(31, 241, 169, 0.6)"></div>
+                <div class="heatmap-cell" style="background-color: rgba(31, 241, 169, 1)"></div>
+                <span>More</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- =================== REPORTS VIEW =================== -->
+        <div id="view-reports" class="view-section" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+            <h2>Monthly Summaries</h2>
+            <div style="display: flex; gap: var(--space-2);">
+              <button class="btn-primary hover-scale" style="width: auto; background: var(--bg-surface); color: var(--primary-color); border: 1px solid var(--primary-color);"><span class="material-icons-round" style="font-size: 18px; vertical-align: middle;">picture_as_pdf</span> Download PDF</button>
+              <button id="btn-export-csv" class="btn-primary hover-scale" style="width: auto; background: var(--bg-surface); color: var(--success-color); border: 1px solid var(--success-color);"><span class="material-icons-round" style="font-size: 18px; vertical-align: middle;">file_download</span> Export CSV</button>
+            </div>
+          </div>
+
+          <div class="grid-12">
+            <div class="card col-span-12">
+              <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: var(--space-2);">
+                <h3 id="report-month-title">Current Month Summary</h3>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-2);">
+                <div>
+                  <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Top Spending Category</div>
+                  <div id="report-top-category" style="font-size: 16px; font-weight: var(--weight-medium); color: var(--text-secondary);">No data yet</div>
+                </div>
+                <div>
+                  <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Largest Single Transaction</div>
+                  <div id="report-largest-tx" style="font-size: 16px; font-weight: var(--weight-medium); color: var(--text-secondary);">No data yet</div>
+                </div>
+                <button class="btn-primary" id="btn-export-csv-large" style="width: auto; padding: 6px 12px; font-size: 13px;">Export Full Report (CSV)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+    
+    <button class="fab-button" id="btn-add-transaction" title="Add Transaction">
+      <span class="material-icons-round" style="font-size: 28px;">add</span>
+      <span class="fab-text">Add Transaction</span>
+    </button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="modal-close" id="close-settings-modal-btn">&times;</button>
+      </div>
+      <form id="settings-form">
+        <h3 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">Profile</h3>
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-control" id="settings-name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password <span style="font-size: 11px;">(leave blank to keep current)</span></label>
+          <input type="password" class="form-control" id="settings-password">
+        </div>
+        <h3 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; margin-top: 16px;">App Settings</h3>
+        <div class="form-group">
+          <label class="form-label">Currency</label>
+          <select class="form-control" id="settings-currency" required>
+            <option value="₹">₹ (INR)</option>
+            <option value="$">$ (USD)</option>
+            <option value="€">€ (EUR)</option>
+            <option value="£">£ (GBP)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary hover-scale" style="width: 100%; margin-top: 16px; margin-bottom: 16px;">Save Changes</button>
+      </form>
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin-bottom: 16px;">
+      <h3 style="font-size: 14px; color: var(--danger-color); margin-bottom: 8px;">Danger Zone</h3>
+      <button class="btn-primary hover-scale" id="btn-wipe-data" style="width: 100%; background: var(--danger-color); margin-bottom: 8px;">Wipe All Data</button>
+      <button class="btn-primary hover-scale" id="btn-settings-logout" style="width: 100%; background: transparent; color: var(--danger-color); border: 1px solid var(--danger-color);">Log Out</button>
+    </div>
+  </div>
+
+  <!-- Add Transaction Modal -->
+  <div class="modal-overlay" id="add-transaction-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add Transaction</h2>
+        <button class="modal-close" id="close-modal-btn">&times;</button>
+      </div>
+      <form id="add-transaction-form">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-control" id="tx-type" required>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount (₹)</label>
+          <input type="number" class="form-control" id="tx-amount" placeholder="0.00" min="0.01" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-control" id="tx-category" required>
+            <option value="Income">Income (Salary/Freelance)</option>
+            <option value="Housing">Housing</option>
+            <option value="Food">Food & Groceries</option>
+            <option value="Transport">Transport</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Title / Merchant</label>
+          <input type="text" class="form-control" id="tx-title" placeholder="e.g. Whole Foods, Salary" required>
+        </div>
+        <button type="submit" class="btn-primary hover-scale" style="margin-top: 16px;">Save Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Card Modal -->
+  <div class="modal-overlay" id="add-card-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add Bank Card</h2>
+        <button class="modal-close" id="close-card-modal-btn">&times;</button>
+      </div>
+      <form id="add-card-form">
+        <div class="form-group">
+          <label class="form-label">Bank Name</label>
+          <input type="text" class="form-control" id="card-bank" placeholder="e.g. SBI, HDFC, ICICI" required>
+        </div>
+        <div style="display: flex; gap: 16px;">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Type</label>
+            <select class="form-control" id="card-type" required>
+              <option value="Debit">Debit Card</option>
+              <option value="Credit">Credit Card</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Network</label>
+            <select class="form-control" id="card-network" required>
+              <option value="RuPay">RuPay</option>
+              <option value="Visa">Visa</option>
+              <option value="Mastercard">Mastercard</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Name on Card</label>
+          <input type="text" class="form-control" id="card-name" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Card Number</label>
+          <input type="text" class="form-control" id="card-number" placeholder="XXXX XXXX XXXX XXXX" required>
+        </div>
+        <div style="display: flex; gap: 16px;">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Expiry (MM/YY)</label>
+            <input type="text" class="form-control" id="card-expiry" placeholder="12/28" required>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">CVV</label>
+            <input type="password" class="form-control" id="card-cvv" placeholder="***" maxlength="4" required>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">ATM PIN</label>
+            <input type="password" class="form-control" id="card-pin" placeholder="****" maxlength="6" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary hover-scale" style="margin-top: 16px;">Save Card</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Goal Modal -->
+  <div class="modal-overlay" id="add-goal-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Savings Goal</h2>
+        <button class="modal-close" id="close-goal-modal-btn">&times;</button>
+      </div>
+      <form id="add-goal-form">
+        <div class="form-group">
+          <label class="form-label">Goal Name</label>
+          <input type="text" class="form-control" id="goal-name" placeholder="e.g. New Car, Vacation" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Amount (₹)</label>
+          <input type="number" class="form-control" id="goal-target" placeholder="0.00" min="1" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Date (e.g. Dec 2025)</label>
+          <input type="text" class="form-control" id="goal-date" placeholder="MMM YYYY" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Icon</label>
+          <select class="form-control" id="goal-icon" required>
+            <option value="star">Star</option>
+            <option value="flight">Flight (Travel)</option>
+            <option value="directions_car">Car</option>
+            <option value="home">Home</option>
+            <option value="health_and_safety">Health / Emergency</option>
+            <option value="school">Education</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Auto-Save from Salary (%) <span style="color: var(--text-secondary); font-size: 11px;">(Optional)</span></label>
+          <input type="number" class="form-control" id="goal-autosave" placeholder="e.g. 10" min="0" max="100" step="1">
+        </div>
+        <button type="submit" class="btn-primary hover-scale" style="margin-top: 16px;">Create Goal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Funds Modal -->
+  <div class="modal-overlay" id="add-funds-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add Funds</h2>
+        <button class="modal-close" id="close-funds-modal-btn">&times;</button>
+      </div>
+      <form id="add-funds-form">
+        <input type="hidden" id="funds-goal-id">
+        <div class="form-group">
+          <label class="form-label">Deposit Amount (₹)</label>
+          <input type="number" class="form-control" id="funds-amount" placeholder="0.00" min="1" step="0.01" required>
+        </div>
+        <button type="submit" class="btn-primary hover-scale" style="margin-top: 16px;">Deposit Funds</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Bill Modal -->
+  <div class="modal-overlay" id="add-bill-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add Recurring Bill</h2>
+        <button class="modal-close" id="close-bill-modal-btn">&times;</button>
+      </div>
+      <form id="add-bill-form">
+        <div class="form-group">
+          <label class="form-label">Bill Name</label>
+          <input type="text" class="form-control" id="bill-name" placeholder="e.g. Netflix, Rent" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount (₹)</label>
+          <input type="number" class="form-control" id="bill-amount" placeholder="0.00" min="1" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-control" id="bill-category" required>
+            <option value="Housing">Housing</option>
+            <option value="Food">Food & Groceries</option>
+            <option value="Transport">Transport</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Day of Month</label>
+          <input type="number" class="form-control" id="bill-day" placeholder="1-31" min="1" max="31" required>
+        </div>
+        <button type="submit" class="btn-primary hover-scale" style="margin-top: 16px;">Save Bill</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="debug-errors" style="position: fixed; top: 0; left: 0; background: red; color: white; z-index: 9999; padding: 10px; display: none; max-width: 100%; word-wrap: break-word;"></div>
+  <script>
+    window.onerror = function(message, source, lineno, colno, error) {
+      const debugDiv = document.getElementById('debug-errors');
+      debugDiv.style.display = 'block';
+      debugDiv.innerHTML += message + ' at ' + source + ':' + lineno + '<br>';
+    };
+  </script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
